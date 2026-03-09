@@ -62,6 +62,7 @@ func connFromAddr(addr string) (net.Conn, error) {
 
 // Conn is a connection to a ZMQ server.
 type Conn struct {
+	addr    string
 	conn    net.Conn
 	topics  []string
 	timeout time.Duration
@@ -408,6 +409,7 @@ func Subscribe(addr string, topics []string, timeout time.Duration) (*Conn, erro
 	conn.SetDeadline(time.Now().Add(10 * time.Second))
 
 	c := &Conn{
+		addr:    addr,
 		conn:    conn,
 		topics:  topics,
 		timeout: timeout,
@@ -479,7 +481,7 @@ func (c *Conn) Receive(bufs [][]byte) ([][]byte, error) {
 		Err:    &reconnectError{err},
 	}
 	newConn, err := Subscribe(
-		c.conn.RemoteAddr().String(), c.topics, c.timeout,
+		c.addr, c.topics, c.timeout,
 	)
 	if err != nil {
 		// Prevent CPU overuse by refused reconnection attempts.
